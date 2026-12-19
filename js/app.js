@@ -152,7 +152,7 @@ const setMode = (mode) => {
   modeButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
 };
 
-// ===== Checkout =====
+// Checkout
 const checkout = () => {
   const lines = cartLines();
   if (!lines.length) return;
