@@ -16,6 +16,7 @@ const cartClearBtn = $('#cart-clear');
 const cartBarCount = $('#cart-bar-count');
 const cartBarTotal = $('#cart-bar-total');
 const cartPanel = $('#cart-panel');
+const cartOrderNoEl = document.querySelector('.cart-order-no');
 const modeButtons = document.querySelectorAll('.mode-toggle button');
 
 // Derived data
@@ -84,6 +85,11 @@ const renderCart = () => {
   const count = cartQty();
   const t = totals(lines);
 
+  // Update Order # display
+  if (cartOrderNoEl) {
+    cartOrderNoEl.textContent = `Order ${orderNo(store.next)}`;
+  }
+
   cartCountEl.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
   cartSubtotal.textContent = money(t.subtotal);
   cartTotal.textContent = money(t.total);
@@ -130,17 +136,45 @@ const change = (id, delta) => {
   if (qty <= 0) delete items[id];
   else items[id] = qty;
   store.draft.items = items;
+  saveStore();
   renderCart();
 };
 
 const clearCart = () => {
   store.draft.items = {};
+  saveStore();
   renderCart();
 };
 
 const setMode = (mode) => {
   store.draft.mode = mode;
+  saveStore();
   modeButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+};
+
+// ===== Checkout =====
+const checkout = () => {
+  const lines = cartLines();
+  if (!lines.length) return;
+
+  const customer = store.customers.find((c) => c.id === store.draft.customerId);
+  const order = addOrder({
+    lines,
+    customerId: customer?.id ?? '',
+    customerName: customer?.name ?? '',
+    mode: store.draft.mode,
+  });
+
+  // Reset customer selection in draft after checkout
+  store.draft.customerId = '';
+  saveStore();
+
+  // Close mobile modal if open
+  if (cartModal.open) cartModal.close();
+
+  renderProducts();
+  renderCart();
+  showToast(`Order ${orderNo(order.number)} completed.`, { belowBar: true });
 };
 
 // Events
@@ -170,7 +204,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('#checkout-btn')) {
-    showToast('Checkout comes in the next milestone.', { belowBar: true });
+    checkout();
     return;
   }
 });
@@ -199,8 +233,37 @@ cartModal.addEventListener('close', () => {
 });
 $('#close-cart').addEventListener('click', () => cartModal.close());
 
+const customerSelect = $('#customer-select');
+
+const renderCustomerSelect = () => {
+  if (!customerSelect) return;
+  const current = store.draft.customerId;
+  customerSelect.innerHTML =
+    `<option value="">Walk-in customer</option>` +
+    store.customers
+      .map((c) => `<option value="${esc(c.id)}">${esc(c.name)}${c.phone ? ' · ' + esc(c.phone) : ''}</option>`)
+      .join('');
+  customerSelect.value = current;
+};
+
+if (customerSelect) {
+  customerSelect.addEventListener('change', (e) => {
+    store.draft.customerId = e.target.value;
+    saveStore();
+  });
+}
+
 // Init
 const init = () => {
+  const validItems = {};
+  for (const [id, qty] of Object.entries(store.draft.items)) {
+    const p = store.products.find((x) => x.id === id && x.available);
+    if (p && qty > 0) validItems[id] = qty;
+  }
+  if (Object.keys(validItems).length !== Object.keys(store.draft.items).length) {
+    store.draft.items = validItems;
+    saveStore();
+  }
   setMode(store.draft.mode);
   renderProducts();
   renderCart();

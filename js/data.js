@@ -1,6 +1,8 @@
 const categories = ['Burgers', 'Fries', 'Drinks'];
 
 const categoryIcons = { Burgers: 'burger', Fries: 'fries', Drinks: 'drink' };
+const STORAGE_KEY = 'grillmaster-pos-v2';
+const blankDraft = () => ({ items: {}, customerId: '', mode: 'Dine-in' });
 
 // [name, category, price(LKR minor units), description, badge?]
 const recipes = [
@@ -37,10 +39,98 @@ const seedProducts = recipes.map(([name, category, price, description, badge], i
   available: true,
 }));
 
-const store = {
-  products: seedProducts,
-  customers: [],
-  orders: [],
-  next: 1,
-  draft: { items: {}, customerId: '', mode: 'Dine-in' },
+// Load / Save
+function defaultStore() {
+  return {
+    products: seedProducts,
+    customers: [],
+    orders: [],
+    next: 1,
+    draft: blankDraft(),
+  };
+}
+
+function showStorageAlert() {
+  const el = document.getElementById('storage-alert');
+  if (el) el.hidden = false;
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultStore();
+    const parsed = JSON.parse(raw);
+    // Basic shape validation
+    if (!parsed || !Array.isArray(parsed.products)) return defaultStore();
+    return {
+      products: parsed.products,
+      customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      next: typeof parsed.next === 'number' ? parsed.next : 1,
+      draft: parsed.draft && typeof parsed.draft === 'object'
+        ? { items: parsed.draft.items || {}, customerId: parsed.draft.customerId || '', mode: parsed.draft.mode || 'Dine-in' }
+        : blankDraft(),
+    };
+  } catch {
+    showStorageAlert();
+    return defaultStore();
+  }
+}
+
+// Global store
+const store = loadStore();
+
+function saveStore() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    showStorageAlert();
+  }
+}
+
+// Order CRUD
+const getOrders = () => store.orders;
+
+const addOrder = (orderData) => {
+  const order = {
+    id: crypto.randomUUID(),
+    number: store.next,
+    lines: orderData.lines,
+    customerId: orderData.customerId || '',
+    customerName: orderData.customerName || '',
+    mode: orderData.mode || 'Dine-in',
+    date: new Date().toISOString(),
+    status: 'Completed',
+  };
+  store.orders.unshift(order);
+  store.next += 1;
+  store.draft = blankDraft();
+  saveStore();
+  return order;
+};
+
+const updateOrder = (id, data) => {
+  const idx = store.orders.findIndex((o) => o.id === id);
+  if (idx === -1) return null;
+  store.orders[idx] = {
+    ...store.orders[idx],
+    customerId: data.customerId,
+    customerName: data.customerName,
+    mode: data.mode,
+  };
+  saveStore();
+  return store.orders[idx];
+};
+
+const voidOrder = (id) => {
+  const idx = store.orders.findIndex((o) => o.id === id);
+  if (idx === -1) return null;
+  store.orders[idx].status = 'Voided';
+  saveStore();
+  return store.orders[idx];
+};
+
+const deleteOrder = (id) => {
+  store.orders = store.orders.filter((o) => o.id !== id);
+  saveStore();
 };

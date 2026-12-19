@@ -45,6 +45,9 @@
 
       <!-- MAIN -->
       <main class="app-main">
+        <p id="storage-alert" role="alert" hidden style="margin-bottom:1rem;padding:0.75rem;border-radius:8px;border:1px solid var(--flame);background:#ffe6d5;font-size:14px;font-weight:700;color:var(--coal);">
+          Browser storage is unavailable. Changes may be lost when you leave this page.
+        </p>
         <div class="pos-grid">
           <!-- LEFT: menu -->
           <div class="pos-menu">
@@ -131,11 +134,11 @@
                 <div class="cart-customer">
                   <p class="cart-customer-label">Customer</p>
                   <div class="select-wrap">
-                    <span class="icon-left" data-icon="user" data-size="17"></span>
-                    <select class="input" aria-label="Customer" disabled>
-                      <option>Walk-in customer</option>
-                    </select>
-                    <span class="icon-right" data-icon="chevron" data-size="16"></span>
+                  <span class="icon-left" data-icon="user" data-size="17"></span>
+                  <select class="input" id="customer-select" aria-label="Customer">
+                    <option value="">Walk-in customer</option>
+                  </select>
+                  <span class="icon-right" data-icon="chevron" data-size="16"></span>  
                   </div>
                 </div>
               </div>

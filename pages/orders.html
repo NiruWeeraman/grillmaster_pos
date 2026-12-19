@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orders · GrillMaster POS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/admin.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- ===== HEADER ===== -->
+      <header class="app-header">
+        <div class="header-inner">
+          <a href="../index.html" class="brand" aria-label="GrillMaster POS home">
+            <span class="brand-mark" data-icon="flame" data-size="26"></span>
+            <span class="brand-text">
+              <span class="brand-name">Grill<span class="accent">Master</span></span>
+              <span class="brand-sub">Point of sale</span>
+            </span>
+          </a>
+          <nav class="main-nav" aria-label="Main navigation">
+            <a href="../index.html" class="nav-link"><span data-icon="pos" data-size="18"></span>Point of Sale</a>
+            <a href="./products.html" class="nav-link"><span data-icon="box" data-size="18"></span>Products</a>
+            <a href="./customers.html" class="nav-link"><span data-icon="people" data-size="18"></span>Customers</a>
+            <a href="./orders.html" class="nav-link active" aria-current="page"><span data-icon="receipt" data-size="18"></span>Orders</a>
+          </nav>
+          <div class="header-date">
+            <span data-icon="calendar" data-size="17"></span>
+            <span id="today"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== MAIN ===== -->
+      <main class="app-main">
+        <!-- Banner -->
+        <section class="banner">
+          <svg class="banner-bg" viewBox="0 0 460 166" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <defs>
+              <pattern id="pat" width="22" height="22" patternUnits="userSpaceOnUse">
+                <path d="M0 0h11v11H0zm11 11h11v11H11z" fill="#513222" />
+              </pattern>
+            </defs>
+            <path d="M292-20H480v210H165Z" fill="#39271e" />
+            <path d="M352-20h128v210H235Z" fill="url(#pat)" />
+            <path d="m281-15-114 194M295-15 181 179m126-194L193 179" stroke="#92512f" stroke-width="1" />
+            <circle cx="343" cy="83" r="63" fill="#30221b" stroke="#a9582a" />
+            <circle cx="343" cy="83" r="54" fill="none" stroke="#d1743c" stroke-dasharray="2 5" />
+            <path d="m292 81 2.5 4.5L299 88l-4.5 2.5L292 95l-2.5-4.5L285 88l4.5-2.5ZM395 64l2.5 4.5L402 71l-4.5 2.5L395 78l-2.5-4.5L388 71l4.5-2.5Z" fill="#f5a457" />
+            <g transform="translate(309 48)" fill="none" stroke="#ffa35f" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 3l2 1.5L9 3l3 1.5L15 3l2 1.5L19 3v18l-2-1.5-2 1.5-3-1.5L9 21l-2-1.5L5 21V3Z M9 9h6m-6 4h6m-6 4h3" transform="scale(2.83)" />
+            </g>
+          </svg>
+          <div class="banner-content">
+            <p class="banner-eyebrow">GrillMaster Back Office</p>
+            <h1 class="banner-title">Orders</h1>
+            <p class="banner-subtitle">Review transactions and manage completed orders.</p>
+          </div>
+        </section>
+
+        <!-- Toolbar -->
+        <div class="admin-toolbar">
+          <div class="search-wrap admin-search">
+            <span data-icon="search" data-size="18"></span>
+            <input id="search" type="search" class="input" placeholder="Search orders..." aria-label="Search orders" />
+          </div>
+          <select class="admin-select" id="status-filter" aria-label="Order status">
+            <option value="All statuses">All statuses</option>
+            <option value="Completed">Completed</option>
+            <option value="Voided">Voided</option>
+          </select>
+        </div>
+
+        <!-- Grid -->
+        <div id="grid" class="admin-grid" aria-live="polite"></div>
+
+        <!-- Empty state container -->
+        <div id="empty" hidden></div>
+      </main>
+
+      <!-- ===== FOOTER ===== -->
+      <footer class="app-footer">
+        <div class="footer-inner">
+          <span class="footer-brand"><span data-icon="flame" data-size="17"></span> GrillMaster POS</span>
+          <span>Data is stored in this browser only.</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ===== ORDER MODAL ===== -->
+    <dialog class="modal" id="order-modal" aria-labelledby="order-modal-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="order-modal-title">Edit order</h2>
+        <button type="button" class="btn btn-secondary" id="close-modal" aria-label="Close dialog" style="width:44px;padding:0">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="form-stack" id="order-form" novalidate>
+          <label class="field">Customer
+            <select class="input" name="customer" id="order-customer">
+              <option value="">Walk-in customer</option>
+            </select>
+          </label>
+          <label class="field">Order type
+            <select class="input" name="mode" id="order-mode">
+              <option>Dine-in</option>
+              <option>Takeout</option>
+            </select>
+          </label>
+          <p class="confirm-text">Items and prices are preserved as recorded at checkout.</p>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="cancel-form">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="save-form">Save order</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- ===== CONFIRM MODAL ===== -->
+    <dialog class="modal" id="confirm-modal" aria-labelledby="confirm-modal-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirm-modal-title">Delete order?</h2>
+        <button type="button" class="btn btn-secondary" id="close-confirm" aria-label="Close dialog" style="width:44px;padding:0">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text" id="confirm-text"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-secondary" id="cancel-confirm">Cancel</button>
+          <button type="button" class="btn btn-primary" id="confirm-action">Delete order</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script>window.ASSET_BASE = '../assets/images/menu/';</script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/orders.js"></script>
+  </body>
+</html>

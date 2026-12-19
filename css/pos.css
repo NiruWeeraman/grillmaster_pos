@@ -592,44 +592,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Mobile cart modal */
-.modal {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  max-height: 92dvh;
-  width: calc(100% - 1rem);
-  max-width: 34rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--coal);
-  padding: 0;
-  box-shadow: var(--shadow-lg);
-}
-@media (min-width: 40rem) {
-  .modal { width: calc(100% - 2rem); }
-}
-.modal::backdrop { background: #231e1ba8; }
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.875rem 1.25rem;
-  border-bottom: 1px solid var(--line);
-}
-.modal-title {
-  font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-.modal-body { padding: 1.25rem; }
-html:has(dialog[open]) { overflow: hidden; }
-
 /* Toast */
 .toast {
   position: fixed;
