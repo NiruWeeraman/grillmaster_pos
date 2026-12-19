@@ -300,6 +300,12 @@
     overscroll-behavior-y: contain;
   }
 }
+
+#cart-panel-slot {
+  align-self: stretch; 
+  min-height: 0;
+}
+
 @media (max-width: 63.99rem) {
   .cart-panel.docked { display: none; }
 }
