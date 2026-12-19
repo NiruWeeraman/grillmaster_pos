@@ -134,3 +134,94 @@ const deleteOrder = (id) => {
   store.orders = store.orders.filter((o) => o.id !== id);
   saveStore();
 };
+
+// Product CRUD
+const getProducts = () => store.products;
+
+const addProduct = (data) => {
+  const product = {
+    id: crypto.randomUUID(),
+    name: data.name,
+    category: data.category,
+    price: Math.round(Number(data.price) * 100),
+    description: data.description || '',
+    image: data.image || '',
+    available: Boolean(data.available),
+    badge: data.badge || undefined,
+  };
+  store.products.push(product);
+  saveStore();
+  return product;
+};
+
+const updateProduct = (id, data) => {
+  const idx = store.products.findIndex((p) => p.id === id);
+  if (idx === -1) return null;
+  const updated = {
+    ...store.products[idx],
+    name: data.name,
+    category: data.category,
+    price: Math.round(Number(data.price) * 100),
+    description: data.description || '',
+    image: data.image || '',
+    available: Boolean(data.available),
+  };
+  store.products[idx] = updated;
+
+  if (!updated.available && store.draft.items[updated.id]) {
+    delete store.draft.items[updated.id];
+  }
+  saveStore();
+  return updated;
+};
+
+const deleteProduct = (id) => {
+  store.products = store.products.filter((p) => p.id !== id);
+  delete store.draft.items[id];
+  saveStore();
+};
+
+// Customer CRUD
+const getCustomers = () => store.customers;
+
+const addCustomer = (data) => {
+  const customer = {
+    id: crypto.randomUUID(),
+    name: data.name,
+    phone: data.phone || '',
+    email: data.email || '',
+  };
+  store.customers.push(customer);
+  saveStore();
+  return customer;
+};
+
+const updateCustomer = (id, data) => {
+  const idx = store.customers.findIndex((c) => c.id === id);
+  if (idx === -1) return null;
+  store.customers[idx] = {
+    ...store.customers[idx],
+    name: data.name,
+    phone: data.phone || '',
+    email: data.email || '',
+  };
+  saveStore();
+  return store.customers[idx];
+};
+
+const deleteCustomer = (id) => {
+  const target = store.customers.find((c) => c.id === id);
+  store.customers = store.customers.filter((c) => c.id !== id);
+
+  if (store.draft.customerId === id) {
+    store.draft.customerId = '';
+  }
+
+  // Keep name on historical orders, clear live customerId link
+  if (target) {
+    store.orders = store.orders.map((o) =>
+      o.customerId === id ? { ...o, customerId: '', customerName: target.name } : o
+    );
+  }
+  saveStore();
+};
