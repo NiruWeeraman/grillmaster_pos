@@ -315,7 +315,10 @@ ul { list-style: none; }
   font-size: 14px;
 }
 
-.search-wrap { position: relative; }
+/* Search input with leading icon */
+.search-wrap {
+  position: relative;
+}
 .search-wrap > span[data-icon],
 .search-wrap .inline-icon {
   position: absolute;
@@ -325,8 +328,45 @@ ul { list-style: none; }
   color: var(--muted);
   pointer-events: none;
   display: inline-flex;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
-.search-wrap .input { padding-left: 2.25rem; }
+
+.search-wrap .input { 
+  padding-left: 2.25rem; 
+}
+
+/* Select with left and right icons  */
+.select-wrap {
+  position: relative;
+}
+
+.select-wrap > span[data-icon],
+.select-wrap .inline-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.select-wrap .icon-left {
+  left: 0.75rem;
+}
+
+.select-wrap .icon-right {
+  right: 0.75rem;
+}
+
+.select-wrap select {
+  appearance: none;
+  padding-left: 2.25rem;
+  padding-right: 2.25rem;
+}
 
 /* Modal dialog (shared across POS + admin pages) */
 .modal {
